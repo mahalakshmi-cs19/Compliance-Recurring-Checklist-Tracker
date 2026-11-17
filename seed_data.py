@@ -57,9 +57,12 @@ def seed_database():
                 db.session.add(user)
                 db.session.commit()
                 created_users[u_data['username']] = user
-                print(f"  [OK] User '{user.username}' created ({user.role})")
             else:
+                existing.set_password(u_data['password'])
+                existing.is_active = True
+                db.session.commit()
                 created_users[u_data['username']] = existing
+                print(f"  [OK] User '{existing.username}' password reset to default ({existing.role})")
 
         admin_user = created_users['admin']
         operator_user = created_users['operator']

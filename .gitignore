@@ -2,6 +2,7 @@ venv/
 .venv/
 __pycache__/
 .pytest_cache/
+tests/test_uploads/
 *.pyc
 *.pyo
 *.db
