@@ -62,6 +62,19 @@ def create_app(config_class=Config):
     with app.app_context():
         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
         db.create_all()
+        # Ensure reset_otp columns exist in existing SQLite databases
+        with db.engine.connect() as conn:
+            from sqlalchemy import text
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN reset_otp VARCHAR(6)"))
+                conn.commit()
+            except Exception:
+                pass
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN reset_otp_expiry DATETIME"))
+                conn.commit()
+            except Exception:
+                pass
 
     return app
 

@@ -19,6 +19,8 @@ class User(UserMixin, db.Model):
     role = db.Column(db.String(20), nullable=False, default=ROLE_OPERATOR)
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    reset_otp = db.Column(db.String(6), nullable=True)
+    reset_otp_expiry = db.Column(db.DateTime, nullable=True)
 
     # Relationships
     created_templates = db.relationship('ChecklistTemplate', backref='creator', lazy=True, foreign_keys='ChecklistTemplate.created_by_id')
@@ -59,6 +61,28 @@ class User(UserMixin, db.Model):
     @property
     def can_manage_users(self):
         return self.is_admin
+
+    def generate_reset_otp(self):
+        import random
+        from datetime import datetime, timedelta
+        otp = f"{random.randint(100000, 999999)}"
+        self.reset_otp = otp
+        self.reset_otp_expiry = datetime.utcnow() + timedelta(minutes=10)
+        return otp
+
+    def verify_reset_otp(self, otp_attempt):
+        from datetime import datetime
+        if not self.reset_otp or not self.reset_otp_expiry:
+            return False, "No OTP request found. Please request a new verification code."
+        if datetime.utcnow() > self.reset_otp_expiry:
+            return False, "The OTP code has expired. Please request a new one."
+        if str(self.reset_otp).strip() != str(otp_attempt).strip():
+            return False, "Invalid OTP code. Please enter the correct 6-digit code."
+        return True, "OTP verified successfully."
+
+    def clear_reset_otp(self):
+        self.reset_otp = None
+        self.reset_otp_expiry = None
 
     def __repr__(self):
         return f'<User {self.username} ({self.role})>'

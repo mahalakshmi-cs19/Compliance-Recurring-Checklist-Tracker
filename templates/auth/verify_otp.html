@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Verify OTP & Reset Password &bull; Compliance Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-5">
+  <div class="col-12 col-md-8 col-lg-5 col-xl-4">
+    <div class="card content-card shadow-sm border-0 p-4">
+      <div class="text-center mb-3">
+        <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success p-3 rounded-circle mb-3">
+          <i class="bi bi-shield-check fs-1 text-success"></i>
+        </div>
+        <h3 class="fw-bold mb-1">Verify OTP</h3>
+        <p class="text-muted small mb-0">Reset password for <b>{{ user.full_name }}</b></p>
+        <span class="badge bg-light text-secondary border font-monospace mt-1">{{ user.email }}</span>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.verify_otp') }}">
+        <!-- 6-digit OTP Code -->
+        <div class="mb-3">
+          <label for="otp" class="form-label fw-semibold">Enter 6-Digit OTP</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-key-fill"></i></span>
+            <input type="text" class="form-control text-center font-monospace fs-5 fw-bold letter-spacing-2" 
+                   id="otp" name="otp" maxlength="6" pattern="\d{6}" placeholder="------" required autofocus>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-1">
+            <small class="text-muted">Valid for 10 minutes</small>
+            <a href="{{ url_for('auth.resend_otp') }}" class="small text-decoration-none text-primary">
+              <i class="bi bi-arrow-repeat me-1"></i>Resend OTP
+            </a>
+          </div>
+        </div>
+
+        <!-- New Password -->
+        <div class="mb-3">
+          <label for="new_password" class="form-label fw-semibold">New Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control" id="new_password" name="new_password" 
+                   placeholder="At least 6 characters" minlength="6" required>
+          </div>
+        </div>
+
+        <!-- Confirm New Password -->
+        <div class="mb-4">
+          <label for="confirm_password" class="form-label fw-semibold">Confirm New Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                   placeholder="Re-enter new password" minlength="6" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100 py-2 fw-semibold shadow-sm mb-3">
+          <i class="bi bi-check-circle-fill me-1"></i> Update Password & Sign In
+        </button>
+
+        <div class="text-center">
+          <a href="{{ url_for('auth.login') }}" class="text-decoration-none small text-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Cancel and Return to Sign In
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
